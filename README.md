@@ -11,10 +11,9 @@
   - 完整的服务管理功能
 
 ### 配置片段
-> 即将添加
-
-### 实用工具
-> 即将添加
+- [Google 重定向](/surge/modules/Google_Rewrite.sgmodule) - 将 Google CN 重定向到 Google.com
+  - 支持 www.g.cn 和 www.google.cn
+  - 自动 MITM 处理
 
 ## 贡献指南
 
