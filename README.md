@@ -5,10 +5,11 @@
 ## 目录
 
 ### 服务器脚本
-- [Snell 服务器](/snell-server) - Snell v6 服务器一键安装脚本
-  - 支持 IPv4/IPv6
+- [Snell 服务器](/snell-server) - Snell v6.0.0（Beta）服务器一键安装脚本
+  - 适用于 Linux amd64，支持 IPv4/IPv6 双栈
   - 自动生成配置
-  - 自动输出 Surge `version = 6` 客户端配置
+  - 自动输出 Surge `version = 6` 客户端连接参数
+  - 支持保留端口和密钥升级，自动迁移旧版配置
   - 完整的服务管理功能
 
 ### 配置片段
