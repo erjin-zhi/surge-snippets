@@ -1,6 +1,6 @@
 # Surge Snippets
 
-这是一个 Surge 配置和脚本的集合仓库，包含了各种实用的配置片段和自动化脚本。
+这里维护 Surge 规则集、模块和脚本，以及 Snell Server 的安装与升级工具。
 
 ## 目录
 
