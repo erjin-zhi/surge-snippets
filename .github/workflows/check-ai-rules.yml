@@ -1,0 +1,59 @@
+name: 检查 AI 规则更新
+
+on:
+  schedule:
+    - cron: '17 1 * * *'  # 北京时间每天 09:17
+  workflow_dispatch:
+
+concurrency:
+  group: check-ai-rules
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: 检出主分支
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 测试规则边界
+        run: python3 -B -m unittest discover -s tests -p 'test_check_ai_rules.py'
+
+      - name: 下载上游 AI 规则
+        run: |
+          curl -q --fail --silent --show-error --location --proto '=https' \
+            --connect-timeout 10 --max-time 45 --retry 2 --max-filesize 1048576 \
+            --output "$RUNNER_TEMP/upstream.conf" https://ruleset.skk.moe/List/non_ip/ai.conf
+
+      - name: 检查差异并准备域名候选
+        id: check
+        run: |
+          python3 scripts/check_ai_rules.py --upstream "$RUNNER_TEMP/upstream.conf" \
+            --apply-candidates --github-output "$GITHUB_OUTPUT" --report "$GITHUB_STEP_SUMMARY"
+          git diff --check -- surge/conf/ai.conf
+
+      - name: 创建或更新待审核的 PR
+        if: steps.check.outputs.added_count != '0'
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          base: main
+          branch: automation/ai-rules
+          add-paths: surge/conf/ai.conf
+          commit-message: 'feat(surge): 补充上游新增的 AI 服务域名'
+          title: '更新 AI 规则集，新增 ${{ steps.check.outputs.added_count }} 条域名规则'
+          body: |
+            对照 [Sukka AI 规则集](https://ruleset.skk.moe/List/non_ip/ai.conf)，仅追加当前规则尚未覆盖的域名。
+            请检查域名归属、国内直连及普通网站的分流范围后再合并。
+
+            另有 ${{ steps.check.outputs.manual_count }} 条规则需要人工核对，未写入本次变更。
+            [查看本次检查摘要](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
