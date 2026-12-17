@@ -18,11 +18,12 @@ for machine in x86_64 arm64 i686; do
 done
 fetch() { printf '%s\n' "$archive" "https://dl.nssurge.com/snell/snell-server-v5.0.1-linux-$arch.zip"; }
 check_release >/dev/null
-fetch() { printf '%s\n' "https://dl.nssurge.com/snell/snell-server-v6.0.10-linux-$arch.zip" "$archive"; }
+newer="${SNELL_VERSION%.*}.$((${SNELL_VERSION##*.} + 1))"
+fetch() { printf '%s\n' "https://dl.nssurge.com/snell/snell-server-$newer-linux-$arch.zip" "$archive"; }
 rc=0
 check_release >/dev/null || rc=$?
 [[ $rc == 2 ]]
-version_of() { echo v6.0.0; }
+version_of() { echo "$SNELL_VERSION"; }
 systemctl() {
     case $1 in
         is-active) echo active ;;

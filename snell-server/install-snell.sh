@@ -75,7 +75,7 @@ status() {
     if pid=$(main_pid 2>/dev/null); then
         running=$(version_of "/proc/$pid/exe" || echo 未识别)
     fi
-    printf '架构 %s   脚本目标 %s (Beta)\n磁盘版本 %s   运行版本 %s\n' "$arch" "$SNELL_VERSION" "$disk" "$running"
+    printf '架构 %s   脚本目标 %s\n磁盘版本 %s   运行版本 %s\n' "$arch" "$SNELL_VERSION" "$disk" "$running"
     printf '服务状态 %s   开机自启 %s\n' "${state:-未知}" "${enabled:-未知}"
     if [[ -r $CONFIG ]]; then printf '监听地址 %s\n' "$(setting listen "$CONFIG")"; fi
 }

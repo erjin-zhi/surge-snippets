@@ -5,12 +5,14 @@
 ## 目录
 
 ### 服务器脚本
-- [Snell 服务器](/snell-server) - Snell v6.0.0（Beta）服务器一键安装脚本
+- [Snell 服务器](/snell-server) - Linux 安装与升级脚本
   - 支持 Linux amd64、aarch64、i386 和 IPv4/IPv6 双栈
   - 自动生成配置
   - 按需显示 Surge 客户端连接参数，状态检查不输出密钥
   - 支持保留端口和密钥升级，自动迁移旧版配置
   - 检查官网和运行版本，校验安装包并在升级失败时尝试回滚
+
+[Snell 版本检查](https://github.com/erjin-zhi/surge-snippets/actions/workflows/check-snell.yml) 计划每天北京时间 09:37 运行。发现新版并核对三个 Linux 安装包后，会创建或更新一个待审核的 PR，修改安装脚本的版本号和 SHA-256。工作流不会自动合并或部署。
 
 ### AI 规则集
 

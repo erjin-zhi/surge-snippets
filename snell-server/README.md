@@ -1,6 +1,6 @@
 # Snell Server 安装与升级
 
-脚本固定安装 [Snell 官方发布页](https://kb.nssurge.com/surge-knowledge-base/release-notes/snell) 列出的 **v6.0.0 Beta**。支持使用 systemd 和 glibc 的 Linux amd64、aarch64 和 i386 系统。客户端使用 [Snell 协议版本 6](https://manual.nssurge.com/policies/snell.html)，升级 v5 服务端前请先确认客户端支持 v6。
+安装目标以 [安装脚本](install-snell.sh) 中的 `SNELL_VERSION` 为准。支持使用 systemd 和 glibc 的 Linux amd64、aarch64 和 i386 系统。客户端使用 [Snell 协议版本 6](https://manual.nssurge.com/policies/snell.html)，升级 v5 服务端前请先确认客户端支持 v6。
 
 ## 下载和检查
 
@@ -11,7 +11,17 @@ bash install-snell.sh check
 
 `status` 只查看本机。它分别显示脚本目标版本、磁盘版本、systemd 主进程实际运行版本、服务和开机启动状态。读取进程和配置可能需要 root 权限。状态检查不会安装依赖或打印密钥。
 
-`check` 还会通过 HTTPS 读取官网当前架构的 Linux 下载链接，按版本号比较。官网版本与脚本不一致时返回 2，读取失败返回 1。脚本不会自动运行未核对的新版本。更新脚本版本时应同时复核三个官方压缩包的 SHA-256。这里的校验值由维护者从官方下载的压缩包计算。
+`check` 还会通过 HTTPS 读取官网当前架构的 Linux 下载链接，按版本号比较。官网版本与脚本不一致时返回 2，读取失败返回 1。脚本不会自动运行未核对的新版本。
+
+## 每日版本检查
+
+[检查 Snell Server 更新](https://github.com/erjin-zhi/surge-snippets/actions/workflows/check-snell.yml) 计划每天北京时间 09:37 运行，也可在 Actions 页面选择 `main` 手动运行。
+
+1. 从 [官方发布页](https://kb.nssurge.com/surge-knowledge-base/release-notes/snell) 读取版本和 Linux 下载链接。检查 amd64、aarch64、i386 三个 ZIP 的文件结构、架构和内嵌版本，不运行下载的程序。SHA-256 由工作流对完整 ZIP 计算，不能替代厂商签名。
+2. 仅当官网版本高于脚本版本并且全部检查通过时，才通过 `automation/snell-server` 分支创建或更新一个 PR。变更仅涉及安装脚本中的目标版本和三个 SHA-256。缺少构建、版本回退或已收录版本的校验值变化都会导致检查失败。
+3. 合并前请确认发布说明和客户端兼容性。官网可能列出测试版，例如 v6.0.0。跨主版本时需另行核对协议版本和配置迁移。工作流不会自动合并、连接服务器或部署。合并后仍需手动更新服务器。
+
+在仓库根目录运行 `python3 scripts/check_snell.py` 可联网只读检查。离线测试使用 `python3 -B -m unittest discover -s tests -p 'test_check_snell.py'` 和 `bash tests/test_snell.sh`。
 
 ## 安装与管理
 

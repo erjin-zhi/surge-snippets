@@ -1,0 +1,56 @@
+name: 检查 Snell Server 更新
+
+on:
+  schedule:
+    - cron: '37 1 * * *'  # 北京时间每天 09:37
+  workflow_dispatch:
+
+concurrency:
+  group: check-snell-server
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: 检出主分支
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 测试版本识别和校验值更新
+        run: python3 -B -m unittest discover -s tests -p 'test_check_snell.py'
+
+      - name: 核对官方版本和三个 Linux 安装包
+        id: check
+        shell: bash
+        run: |
+          python3 -B scripts/check_snell.py --apply --github-output "$GITHUB_OUTPUT" |
+            tee "$RUNNER_TEMP/snell-report.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/snell-report.md"
+
+      - name: 检查安装脚本并运行离线测试
+        run: |
+          git diff --check -- snell-server/install-snell.sh
+          bash -n snell-server/install-snell.sh
+          bash tests/test_snell.sh
+
+      - name: 创建或更新待审核的 PR
+        if: steps.check.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          base: main
+          branch: automation/snell-server
+          reviewers: ${{ github.repository_owner }}
+          add-paths: snell-server/install-snell.sh
+          commit-message: 'chore(snell): 更新 Snell Server 至 ${{ steps.check.outputs.version }}'
+          title: '更新 Snell Server 至 ${{ steps.check.outputs.version }}'
+          body-path: ${{ runner.temp }}/snell-report.md
